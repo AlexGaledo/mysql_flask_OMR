@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mysql_orm</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <h1>Loading sample</h1>
+  <div class="form-container">
+    <form id="loginForm">
+      <input type="text" name="name" placeholder="Enter your name">
+      <input type="password" name="password" placeholder="Enter your password">
+      <button type="button" onclick="create_acc()">Submit</button>
+    </form>
+  </div>
+
+  <div class="form-container">
+    <form action="" class="loginform">
+    <input type="text" name="name" placeholder="Enter your name">
+      <input type="password" name="password" placeholder="Enter your password">
+      <button type="button" onclick="login()">Submit</button>
+    </form>
+</body>
+<script>
+    function signup() {
+        const name = document.getElementsByName("name")[0].value;
+        const password = document.getElementsByName("password")[0].value;
+        try{
+            res = fetch('http://127.0.0.1:5000/signup',{
+                method:'POST',
+                headers:{
+                    'Content-Type':'application/json'
+                },
+                body:JSON.stringify({
+                    name:name,
+                    password:password
+                })
+            });
+
+            if (res.ok){
+                window.location.href = "welcome.html";
+            }else{
+                window.alert(res.response)
+            }
+        }catch(err){
+            console.log(err);
+        }
+    }
+</script>
+
+</html>
