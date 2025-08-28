@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>mysql_orm</title>
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <h1>Loading sample</h1>
@@ -18,34 +18,66 @@
 
   <div class="form-container">
     <form action="" class="loginform">
-    <input type="text" name="name" placeholder="Enter your name">
-      <input type="password" name="password" placeholder="Enter your password">
+    <input type="text" name="loginname" placeholder="Enter your name">
+      <input type="password" name="loginpassword" placeholder="Enter your password">
       <button type="button" onclick="login()">Submit</button>
     </form>
 </body>
 <script>
-    function signup() {
-        const name = document.getElementsByName("name")[0].value;
+
+    async function create_acc() {
+        const username = document.getElementsByName("name")[0].value;
         const password = document.getElementsByName("password")[0].value;
         try{
-            res = fetch('http://127.0.0.1:5000/signup',{
-                method:'POST',
+            res = await fetch('http://127.0.0.1:5000/auth/sign-up',{
+                method:"POST",
                 headers:{
                     'Content-Type':'application/json'
                 },
                 body:JSON.stringify({
-                    name:name,
-                    password:password
+                    "username":username,
+                    "password":password
                 })
             });
-
+            const data = await res.json();
             if (res.ok){
-                window.location.href = "welcome.html";
+                window.alert(data.response)
             }else{
-                window.alert(res.response)
+                window.alert(data.response)
             }
         }catch(err){
             console.log(err);
+        }
+    }
+
+    async function login(){
+        const username = document.getElementsByName("loginname")[0].value;
+        const password = document.getElementsByName("loginpassword")[0].value;
+        try {
+            res = await fetch('http://127.0.0.1:5000/auth/sign-in',{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    "username":username,
+                    "password":password
+                })
+            })
+            const data = await res.json()
+            if(res.ok){
+                sessionStorage.setItem('username',data.username);
+                sessionStorage.setItem('age',data.age);
+                sessionStorage.setItem('progress', data.progress);
+                window.alert("login successfully");
+                window.location.href ='welcome.html';
+            }
+            else{
+                window.alert(data.response || "Login failed!");
+            }
+        } catch (err) {
+            console.log(err);
+            window.alert("something went wrong: "+ err);
         }
     }
 </script>

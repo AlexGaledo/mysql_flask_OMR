@@ -7,6 +7,7 @@ from .extensions import db, migrate
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)  
+    
     CORS(app)
 
     db.init_app(app)              

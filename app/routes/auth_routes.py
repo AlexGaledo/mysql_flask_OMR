@@ -16,7 +16,6 @@ def sign_up():
         password = hashed_pw,
         progress = 0 
     )
-
     try:
         db.session.add(new_user)
         db.session.commit() 
@@ -26,15 +25,13 @@ def sign_up():
         return jsonify({"response": "User registration failed", "error": str(e)}), 500
 
 
-@auth_bp.route('/sign-in',methods=['POST'])
+@auth_bp.route('/sign-in', methods=['POST'])
 def sign_in():
     data = request.get_json()
     username = data.get('username')
     hashed_password = data.get('password')
     try:
         found_user = User.query.filter_by(name=username).first()
-        
-
         if not found_user:
             return jsonify({"response": "User not found"}), 404
         
@@ -43,10 +40,10 @@ def sign_in():
         
         return jsonify({
             "response": "Logged in successfully",
-            "name": found_user.name,
+            "username": found_user.name,
             "age": found_user.age,
             "progress": found_user.progress
-        })
+        }), 200
     
     except Exception as e:
         return jsonify({"response": "User login failed", "error": str(e)})

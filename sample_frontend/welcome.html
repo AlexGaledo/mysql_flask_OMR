@@ -4,8 +4,84 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>welcome page</title>
+    <link rel ="stylesheet"href="styles.css">
 </head>
-<body>
-    WELCOME
+<body onload="getProgress()">
+    <h1 id="progress"> Loading... </h1>
+    <div class="progress-container">
+        <div class="task-container">
+            <div class="task-info">Task 1 20pts</div>
+            <button class="task-submit" type="button" onclick="submitTask(20)">Submit Task</button>
+        </div>
+        <div class="task-container">
+            <div class="task-info">Task 2 0pts
+            </div>
+            <button class="task-submit" type="button" onclick="submitTask(0)">Submit Task</button>
+        </div>
+        <div class="task-container">
+            <div class="task-info">Task 3 100pts</div>
+            <button class="task-submit" type="button" onclick="submitTask(100)">Submit Task</button>
+        </div>
+    </div>
 </body>
+<script>
+
+    async function getProgress() {
+        current_user = sessionStorage.getItem('username')
+        try {
+            const res = await fetch('http://127.0.0.1:5000/user/getProgress',{
+                method:'POST',
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    "username":current_user
+                })
+            })
+
+            const data = await res.json();
+
+            if(res.ok){
+                target = document.getElementById("progress").innerText = 
+                sessionStorage.getItem('username')+ "'s current progress is: " + data.progress 
+            }
+            else{
+                window.alert("please login first")
+            }
+
+        } catch (error) {
+            window.alert("something went wrong: " + error)
+        }
+    }
+
+
+    async function submitTask(value) {
+        try{
+            const res = await fetch('http://127.0.0.1:5000/user/updateProgress',{
+                method:'POST',
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    "username":sessionStorage.getItem('username'),
+                    "value": value
+                })
+            });
+
+            const data = await res.json()
+
+            if(res.ok){
+                window.alert(data.response);
+                getProgress();
+            }
+            else{
+                window.alert("something went wrong:" + data.response);
+            }
+        }
+        catch(err){
+            window.alert("something went wrong: " + err);
+            console.log(err);
+        }
+    }
+</script>
 </html>
